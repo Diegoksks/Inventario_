@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gestión de Productos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --navy:      #0d1b3e;
+      --royal:     #1a3a8f;
+      --cobalt:    #1e56c8;
+      --sky:       #3b82f6;
+      --ice:       #dbeafe;
+      --white:     #f8faff;
+      --slate:     #334155;
+      --muted:     #64748b;
+      --border:    #cbd5e1;
+      --success:   #0f6b3e;
+      --success-bg:#dcfce7;
+      --error:     #991b1b;
+      --error-bg:  #fee2e2;
+      --font-serif:'Libre Baskerville', Georgia, serif;
+      --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+    }
+
+    *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+
+    body {
+      background: var(--white);
+      color: var(--slate);
+      font-family: var(--font-serif);
+      font-size: 15px;
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .site-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--royal) 60%, var(--cobalt) 100%);
+      color: #fff;
+      padding: 0 32px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 20px rgba(13,27,62,.25);
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .logo-box {
+      width: 36px; height: 36px;
+      background: rgba(255,255,255,.15);
+      border: 2px solid rgba(255,255,255,.3);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      font-size: 17px;
+    }
+
+    .header-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      background: rgba(255,255,255,.1);
+      border: 1px solid rgba(255,255,255,.25);
+      padding: 4px 12px;
+      border-radius: 4px;
+      color: rgba(255,255,255,.8);
+    }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(180deg, rgba(30,86,200,.07) 0%, transparent 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 36px 24px 28px;
+      text-align: center;
+      animation: fadeDown .5s ease both;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.5rem, 4vw, 2.3rem);
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -.5px;
+    }
+
+    .hero p {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 8px;
+      letter-spacing: .5px;
+    }
+
+    .hero-line {
+      display: inline-block;
+      width: 48px; height: 3px;
+      background: linear-gradient(90deg, var(--cobalt), var(--sky));
+      border-radius: 2px;
+      margin-top: 14px;
+    }
+
+    /* MAIN */
+    .main {
+      max-width: 960px;
+      margin: 38px auto;
+      padding: 0 24px;
+      display: grid;
+      gap: 30px;
+    }
+
+    /* CARD */
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(13,27,62,.1);
+      overflow: hidden;
+      animation: fadeUp .5s ease both;
+    }
+    .card:nth-child(2) { animation-delay:.12s; }
+
+    .card-head {
+      background: linear-gradient(90deg, var(--navy), var(--royal));
+      color: #fff;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .card-head-icon {
+      width: 38px; height: 38px;
+      background: rgba(255,255,255,.12);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .card-head h2 { font-size: 1rem; font-weight: 700; }
+
+    .card-head span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: rgba(255,255,255,.55);
+      margin-top: 2px;
+      letter-spacing: 1px;
+    }
+
+    .card-body { padding: 28px; }
+
+    /* FORM */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--royal);
+      font-weight: 500;
+    }
+
+    .req { color: var(--cobalt); }
+
+    input, textarea {
+      background: var(--white);
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: var(--slate);
+      width: 100%;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    input:focus, textarea:focus {
+      border-color: var(--cobalt);
+      box-shadow: 0 0 0 3px rgba(30,86,200,.12);
+      background: #fff;
+    }
+
+    input::placeholder, textarea::placeholder { color: #b0bec5; }
+    textarea { resize: vertical; min-height: 88px; }
+
+    /* BUTTONS */
+    .btn-row { display:flex; gap:12px; margin-top:24px; flex-wrap:wrap; }
+
+    .btn {
+      font-family: var(--font-serif);
+      font-size: 14px;
+      font-weight: 700;
+      border: none;
+      border-radius: 6px;
+      padding: 11px 22px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: filter .15s, transform .12s;
+      letter-spacing: .2px;
+    }
+
+    .btn:hover  { filter:brightness(1.08); transform:translateY(-1px); }
+    .btn:active { transform:translateY(0); filter:brightness(.95); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--royal), var(--cobalt));
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(30,86,200,.35);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--royal);
+      border: 1.5px solid var(--royal);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #0369a1, var(--sky));
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(59,130,246,.3);
+    }
+
+    /* STATUS */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--ice);
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 10px 16px;
+      margin-bottom: 22px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--royal);
+    }
+
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #93c5fd;
+      flex-shrink: 0;
+      transition: background .3s;
+    }
+
+    .dot.active { background:#22c55e; box-shadow:0 0 6px rgba(34,197,94,.6); animation:blink 1.6s infinite; }
+    .dot.error  { background:#ef4444; }
+
+    /* TABLE */
+    .table-scroll { overflow-x:auto; border:1px solid var(--border); border-radius:8px; }
+
+    table { width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:13px; }
+
+    thead { background:linear-gradient(90deg, var(--navy), var(--royal)); color:#fff; }
+
+    th {
+      padding: 13px 16px;
+      text-align: left;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    td { padding:13px 16px; border-bottom:1px solid #e2e8f0; color:var(--slate); vertical-align:middle; }
+    tbody tr:last-child td { border-bottom:none; }
+    tbody tr:hover { background:var(--ice); }
+
+    .badge-id {
+      display: inline-block;
+      background: var(--ice);
+      color: var(--royal);
+      border: 1px solid #bfdbfe;
+      border-radius: 4px;
+      padding: 2px 10px;
+      font-size: 11px;
+    }
+
+    .price-cell { color:var(--cobalt); font-weight:500; }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 13px;
+    }
+
+    .empty-icon { font-size:30px; display:block; margin-bottom:10px; opacity:.4; }
+
+    /* TOAST */
+    #toast {
+      position: fixed;
+      bottom: 22px; right: 22px;
+      padding: 13px 18px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 500;
+      transform: translateY(60px);
+      opacity: 0;
+      transition: all .35s cubic-bezier(.34,1.56,.64,1);
+      z-index: 999;
+      max-width: 300px;
+    }
+
+    #toast.show    { transform:translateY(0); opacity:1; }
+    #toast.success { background:var(--success-bg); border:1px solid #86efac; color:var(--success); }
+    #toast.error   { background:var(--error-bg);   border:1px solid #fca5a5; color:var(--error); }
+    #toast.info    { background:var(--ice);         border:1px solid #bfdbfe; color:var(--royal); }
+
+    /* FOOTER */
+    footer {
+      text-align:center;
+      padding:24px;
+      font-family:var(--font-mono);
+      font-size:11px;
+      color:var(--muted);
+      border-top:1px solid var(--border);
+      margin-top:40px;
+      letter-spacing:.5px;
+    }
+
+    @keyframes fadeDown { from{opacity:0;transform:translateY(-14px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes fadeUp   { from{opacity:0;transform:translateY(14px)}  to{opacity:1;transform:translateY(0)} }
+    @keyframes blink    { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+    @media(max-width:620px){
+      .form-grid{grid-template-columns:1fr}
+      .field.full{grid-column:auto}
+      .btn-row{flex-direction:column}
+      .btn{width:100%;justify-content:center}
+      .header-badge{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-box">📦</div>
+      Sistema de Inventario
+    </div>
+    <div class="header-badge">Python · MariaDB</div>
+  </div>
+</header>
+
+<div class="hero">
+  <h1>Gestión de Productos</h1>
+  <p>Frontend HTML &nbsp;·&nbsp; Backend Python Flask &nbsp;·&nbsp; Base de datos MariaDB</p>
+  <div class="hero-line"></div>
+</div>
+
+<main class="main">
+
+  <!-- FORMULARIO -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon">📝</div>
+      <div>
+        <h2>Registrar Nuevo Producto</h2>
+        <span>POST → /api/productos</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="status-bar">
+        <div class="dot" id="dot"></div>
+        <span id="status-text">Listo para registrar un producto</span>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>ID Producto <span class="req">*</span></label>
+          <input type="text" id="f-id" placeholder="Ej: P-001" maxlength="20"/>
+        </div>
+        <div class="field">
+          <label>Nombre del Producto <span class="req">*</span></label>
+          <input type="text" id="f-nombre" placeholder="Ej: Monitor 24&quot;" maxlength="100"/>
+        </div>
+        <div class="field full">
+          <label>Descripción</label>
+          <textarea id="f-desc" placeholder="Descripción detallada del producto..."></textarea>
+        </div>
+        <div class="field">
+          <label>Cantidad <span class="req">*</span></label>
+          <input type="number" id="f-cantidad" placeholder="0" min="0"/>
+        </div>
+        <div class="field">
+          <label>Precio Unitario ($) <span class="req">*</span></label>
+          <input type="number" id="f-precio" placeholder="0.00" min="0" step="0.01"/>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="enviarProducto()">⬆ Enviar Producto (POST)</button>
+        <button class="btn btn-outline" onclick="limpiar()">↺ Limpiar</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TABLA -->
+  <div class="card">
+    <div class="card-head">
+      <div class="card-head-icon">🔍</div>
+      <div>
+        <h2>Consultar Productos en BD</h2>
+        <span>GET → /api/productos</span>
+      </div>
+    </div>
+    <div class="card-body">
+
+      <div class="btn-row" style="margin-top:0;margin-bottom:20px">
+        <button class="btn btn-teal" onclick="consultarProductos()">↓ Obtener todos (GET)</button>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Producto</th><th>Descripción</th><th>Cantidad</th><th>Precio Unit.</th>
+            </tr>
+          </thead>
+          <tbody id="tbody">
+            <tr><td colspan="5">
+              <div class="empty-state">
+                <span class="empty-icon">📋</span>
+                Haz clic en "Obtener todos" para cargar productos desde MariaDB
+              </div>
+            </td></tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>Sistema de Gestión de Inventario &nbsp;·&nbsp; Python Flask + MariaDB &nbsp;·&nbsp; index.html</footer>
+
+<div id="toast"></div>
+
+<script>
+    const API = 'api.php';
+
+  function toast(msg, t='info'){
+    const el=document.getElementById('toast');
+    el.textContent=msg; el.className='show '+t;
+    setTimeout(()=>el.className='',3500);
+  }
+
+  function setStatus(msg, st=''){
+    document.getElementById('status-text').textContent=msg;
+    document.getElementById('dot').className='dot'+(st?' '+st:'');
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function limpiar(){
+    ['f-id','f-nombre','f-desc','f-cantidad','f-precio'].forEach(id=>document.getElementById(id).value='');
+    setStatus('Formulario limpiado'); toast('Formulario limpiado','info');
+  }
+
+  async function enviarProducto(){
+    const id=document.getElementById('f-id').value.trim();
+    const nombre=document.getElementById('f-nombre').value.trim();
+    const desc=document.getElementById('f-desc').value.trim();
+    const cantidad=document.getElementById('f-cantidad').value;
+    const precio=document.getElementById('f-precio').value;
+
+    if(!id||!nombre||!cantidad||!precio){toast('⚠ Completa los campos obligatorios (*)','error');return;}
+
+    setStatus('Enviando al servidor Python...','active');
+    try{
+      const res=await fetch(API,{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({id,nombre,descripcion:desc,cantidad:+cantidad,precio:+precio})
+      });
+      const data=await res.json();
+      if(data.success){toast('✓ Producto registrado en MariaDB','success');setStatus('Insertado correctamente','active');limpiar();}
+      else{toast('✗ '+(data.message||'Error del servidor'),'error');setStatus('Error al insertar','error');}
+    }catch(e){
+      toast('✗ No se pudo conectar con server.py','error');setStatus('Error de conexión — ¿está corriendo server.py?','error');
+    }
+  }
+
+  async function consultarProductos(){
+    setStatus('Consultando MariaDB...','active');
+    try{
+      const res=await fetch(API);
+      const data=await res.json();
+      if(data.success){
+        renderTabla(data.productos);
+        setStatus(data.productos.length+' producto(s) cargados','active');
+        toast('✓ '+data.productos.length+' producto(s) encontrado(s)','success');
+      }else{toast('✗ '+(data.message||'Error al consultar'),'error');setStatus('Error en consulta','error');}
+    }catch(e){
+      toast('✗ No se pudo conectar con server.py','error');setStatus('Error de conexión — ¿está corriendo server.py?','error');
+    }
+  }
+
+  function renderTabla(lista){
+    const tb=document.getElementById('tbody');
+    if(!lista||lista.length===0){
+      tb.innerHTML='<tr><td colspan="5"><div class="empty-state"><span class="empty-icon">📭</span>No hay productos registrados aún</div></td></tr>';
+      return;
+    }
+    tb.innerHTML=lista.map(p=>`
+      <tr>
+        <td><span class="badge-id">${esc(p.id)}</span></td>
+        <td><strong>${esc(p.nombre)}</strong></td>
+        <td style="color:var(--muted);max-width:180px;word-break:break-word">${esc(p.descripcion||'—')}</td>
+        <td>${esc(String(p.cantidad))}</td>
+        <td class="price-cell">$${parseFloat(p.precio).toFixed(2)}</td>
+      </tr>`).join('');
+  }
+</script>
+</body>
+</html>
